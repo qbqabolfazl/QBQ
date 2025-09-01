@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامه روزانه توسعه فردی</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body {
+    font-family: Tahoma, sans-serif;
+    background: #f0f8ff;
+    padding: 10px;
+    text-align: center;
+}
+h1 {
+    color: #333;
+}
+.activity {
+    background: #e0f7fa;
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+button {
+    padding: 5px 10px;
+    border: none;
+    background: #4caf50;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button.done {
+    background: #9e9e9e;
+}
+</style>
+</head>
+<body>
+
+<h1>برنامه روزانه توسعه فردی</h1>
+<div id="activities"></div>
+
+<script>
+// لیست فعالیت‌ها
+const activities = [
+    "7:00-7:30 صبحانه و بیداری",
+    "7:30-8:00 آماده شدن برای مدرسه",
+    "8:00-13:00 مدرسه / درس",
+    "13:00-13:30 ناهار و استراحت کوتاه",
+    "13:30-14:30 ورزش و سلامتی",
+    "14:30-15:15 تمرین زبان انگلیسی",
+    "15:15-16:15 مهارت‌ها و توسعه فردی",
+    "16:15-17:15 تفریح / کالاف موبایل",
+    "17:15-18:00 وقت آزاد / مطالعه سبک",
+    "18:00-19:00 شام و استراحت",
+    "19:00-19:30 فعالیت عصر / مدیتیشن",
+    "23:00-23:30 آماده شدن برای خواب",
+    "23:30-7:00 خواب"
+];
+
+// بارگذاری وضعیت تیک‌ها از localStorage
+let doneStatus = JSON.parse(localStorage.getItem("doneStatus")) || {};
+
+function renderActivities() {
+    const container = document.getElementById("activities");
+    container.innerHTML = "";
+    activities.forEach(act => {
+        const div = document.createElement("div");
+        div.className = "activity";
+        div.innerHTML = `<span>${doneStatus[act] ? "✅ " : ""}${act}</span>
+                         <button class="${doneStatus[act] ? "done" : ""}">تیک</button>`;
+        const btn = div.querySelector("button");
+        btn.addEventListener("click", () => {
+            doneStatus[act] = !doneStatus[act];
+            localStorage.setItem("doneStatus", JSON.stringify(doneStatus));
+            renderActivities();
+        });
+        container.appendChild(div);
+    });
+}
+
+// رندر اولیه
+renderActivities();
+
+// ثبت Service Worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js').then(() => {
+        console.log('Service Worker ثبت شد!');
+    });
+}
+</script>
+
+</body>
+</html>
